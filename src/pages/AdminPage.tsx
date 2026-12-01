@@ -1,5 +1,7 @@
 import {
   AlertCircle,
+  ArrowDown,
+  ArrowUp,
   CheckCircle2,
   Eye,
   FileUp,
@@ -23,6 +25,7 @@ import {
   atualizarEdicao,
   criarEdicao,
   excluirEdicao,
+  salvarOrdemEdicoes,
 } from '../services/edicoesService';
 import type { Edicao } from '../types/edicao';
 
@@ -48,6 +51,7 @@ export function AdminPage() {
   const [titulo, setTitulo] = useState('');
   const [numeroEdicao, setNumeroEdicao] = useState('');
   const [dataPublicacao, setDataPublicacao] = useState(dataHojeIso);
+  const [ordemExibicao, setOrdemExibicao] = useState('');
   const [descricao, setDescricao] = useState('');
   const [pdfFile, setPdfFile] = useState<File | null>(null);
   const [capaFile, setCapaFile] = useState<File | null>(null);
@@ -63,8 +67,10 @@ export function AdminPage() {
   const [editTitulo, setEditTitulo] = useState('');
   const [editNumero, setEditNumero] = useState('');
   const [editData, setEditData] = useState('');
+  const [editOrdem, setEditOrdem] = useState('');
   const [editDescricao, setEditDescricao] = useState('');
   const [salvandoEdicao, setSalvandoEdicao] = useState(false);
+  const [reordenando, setReordenando] = useState(false);
 
   const [idConfirmandoExclusao, setIdConfirmandoExclusao] = useState<string | null>(null);
   const [excluindoId, setExcluindoId] = useState<string | null>(null);
@@ -101,6 +107,9 @@ export function AdminPage() {
       return;
     }
 
+    const ordemNum =
+      ordemExibicao.trim() !== '' ? Number.parseInt(ordemExibicao, 10) : null;
+
     setEnviando(true);
     try {
       await criarEdicao(
@@ -109,6 +118,7 @@ export function AdminPage() {
           numero_edicao: numeroEdicao,
           data_publicacao: dataPublicacao,
           descricao,
+          ordem_exibicao: Number.isFinite(ordemNum) ? ordemNum : null,
         },
         pdfFile,
         capaFile,
@@ -117,6 +127,7 @@ export function AdminPage() {
       setTitulo('');
       setNumeroEdicao('');
       setDataPublicacao(dataHojeIso());
+      setOrdemExibicao('');
       setDescricao('');
       setPdfFile(null);
       setCapaFile(null);
@@ -140,12 +151,18 @@ export function AdminPage() {
     setEditTitulo(edicao.titulo);
     setEditNumero(edicao.numero_edicao);
     setEditData(edicao.data_publicacao);
+    setEditOrdem(
+      edicao.ordem_exibicao !== null ? String(edicao.ordem_exibicao) : '',
+    );
     setEditDescricao(edicao.descricao ?? '');
   }
 
   async function handleSalvarEdicao(e: FormEvent) {
     e.preventDefault();
     if (!edicaoParaEditar) return;
+    const ordemNum =
+      editOrdem.trim() !== '' ? Number.parseInt(editOrdem, 10) : null;
+
     setSalvandoEdicao(true);
     try {
       await atualizarEdicao(edicaoParaEditar.id, {
@@ -153,12 +170,36 @@ export function AdminPage() {
         numero_edicao: editNumero,
         data_publicacao: editData,
         descricao: editDescricao,
+        ordem_exibicao: Number.isFinite(ordemNum) ? ordemNum : null,
       });
       setEdicaoParaEditar(null);
     } catch (err) {
       alert(err instanceof Error ? err.message : 'Erro ao atualizar edição.');
     } finally {
       setSalvandoEdicao(false);
+    }
+  }
+
+  async function moverEdicao(indiceAtual: number, direcao: -1 | 1) {
+    const novoIndice = indiceAtual + direcao;
+    if (novoIndice < 0 || novoIndice >= edicoes.length || reordenando) return;
+
+    const novaLista = [...edicoes];
+    const [itemMovido] = novaLista.splice(indiceAtual, 1);
+    novaLista.splice(novoIndice, 0, itemMovido);
+
+    setReordenando(true);
+    try {
+      await salvarOrdemEdicoes(
+        novaLista.map((item, idx) => ({
+          id: item.id,
+          ordem_exibicao: idx + 1,
+        })),
+      );
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'Erro ao reordenar edições.');
+    } finally {
+      setReordenando(false);
     }
   }
 
@@ -387,6 +428,24 @@ export function AdminPage() {
 
               <div>
                 <label
+                  htmlFor="ordemExibicao"
+                  className="mb-1 block text-xs font-semibold text-neutral-700"
+                >
+                  Ordem de exibição (opcional)
+                </label>
+                <input
+                  id="ordemExibicao"
+                  type="number"
+                  min={1}
+                  value={ordemExibicao}
+                  onChange={(e) => setOrdemExibicao(e.target.value)}
+                  placeholder="Ex: 1 para aparecer primeiro (vazio = ordem por data)"
+                  className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm text-neutral-900 focus:border-[#0f2942] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label
                   htmlFor="descricao"
                   className="mb-1 block text-xs font-semibold text-neutral-700"
                 >
@@ -487,24 +546,51 @@ export function AdminPage() {
               </div>
             ) : (
               <ul className="divide-y divide-neutral-200">
-                {edicoes.map((edicao) => (
+                {edicoes.map((edicao, index) => (
                   <li
                     key={edicao.id}
                     className="flex flex-col justify-between gap-3 px-6 py-4 sm:flex-row sm:items-center"
                   >
                     <div className="min-w-0">
-                      <div className="flex items-center gap-2 text-xs text-neutral-500">
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-neutral-500">
                         <span className="rounded bg-neutral-100 px-2 py-0.5 font-semibold text-neutral-700">
                           Ed. {edicao.numero_edicao}
                         </span>
                         <span>{formatarDataBR(edicao.data_publicacao)}</span>
+                        {edicao.ordem_exibicao !== null && (
+                          <span className="rounded bg-[#0f2942]/10 px-2 py-0.5 font-semibold text-[#0f2942]">
+                            Posição #{edicao.ordem_exibicao}
+                          </span>
+                        )}
                       </div>
                       <p className="mt-1 truncate font-serif text-base font-bold text-neutral-900">
                         {edicao.titulo}
                       </p>
                     </div>
 
-                    <div className="flex shrink-0 items-center gap-2">
+                    <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+                      <button
+                        type="button"
+                        disabled={index === 0 || reordenando}
+                        onClick={() => void moverEdicao(index, -1)}
+                        className="inline-flex items-center justify-center rounded border border-neutral-300 p-1.5 text-neutral-700 hover:bg-neutral-50 disabled:opacity-30"
+                        title="Subir posição"
+                        aria-label="Subir posição"
+                      >
+                        <ArrowUp className="h-3.5 w-3.5" />
+                      </button>
+
+                      <button
+                        type="button"
+                        disabled={index === edicoes.length - 1 || reordenando}
+                        onClick={() => void moverEdicao(index, 1)}
+                        className="inline-flex items-center justify-center rounded border border-neutral-300 p-1.5 text-neutral-700 hover:bg-neutral-50 disabled:opacity-30"
+                        title="Descer posição"
+                        aria-label="Descer posição"
+                      >
+                        <ArrowDown className="h-3.5 w-3.5" />
+                      </button>
+
                       <button
                         type="button"
                         onClick={() => setEdicaoVisualizando(edicao)}
@@ -623,6 +709,20 @@ export function AdminPage() {
                     className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm focus:border-[#0f2942] focus:outline-none"
                   />
                 </div>
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-neutral-700">
+                  Ordem de exibição (opcional)
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  value={editOrdem}
+                  onChange={(e) => setEditOrdem(e.target.value)}
+                  placeholder="Vazio = ordenar pela data"
+                  className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm focus:border-[#0f2942] focus:outline-none"
+                />
               </div>
 
               <div>

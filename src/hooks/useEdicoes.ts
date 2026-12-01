@@ -5,6 +5,15 @@ import type { Edicao } from '../types/edicao';
 
 function ordenarEdicoes(lista: Edicao[]): Edicao[] {
   return [...lista].sort((a, b) => {
+    const ordemA = a.ordem_exibicao;
+    const ordemB = b.ordem_exibicao;
+
+    if (ordemA !== null && ordemB !== null && ordemA !== ordemB) {
+      return ordemA - ordemB;
+    }
+    if (ordemA !== null && ordemB === null) return -1;
+    if (ordemA === null && ordemB !== null) return 1;
+
     const porData = b.data_publicacao.localeCompare(a.data_publicacao);
     if (porData !== 0) return porData;
     return b.created_at.localeCompare(a.created_at);

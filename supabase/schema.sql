@@ -14,12 +14,16 @@ CREATE TABLE IF NOT EXISTS public.edicoes (
   pdf_path TEXT NOT NULL,
   capa_url TEXT,
   capa_path TEXT,
+  ordem_exibicao INTEGER,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
--- Índice para ordenação rápida por data
+-- Caso a tabela já exista no seu projeto, execute também:
+-- ALTER TABLE public.edicoes ADD COLUMN IF NOT EXISTS ordem_exibicao INTEGER;
+
+-- Índice para ordenação rápida por ordem manual e data
 CREATE INDEX IF NOT EXISTS idx_edicoes_data_publicacao
-  ON public.edicoes (data_publicacao DESC, created_at DESC);
+  ON public.edicoes (ordem_exibicao ASC NULLS LAST, data_publicacao DESC, created_at DESC);
 
 -- 2. Segurança em nível de linha (RLS)
 ALTER TABLE public.edicoes ENABLE ROW LEVEL SECURITY;

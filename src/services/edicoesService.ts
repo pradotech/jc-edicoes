@@ -61,6 +61,7 @@ export async function listarEdicoes(): Promise<Edicao[]> {
   const { data, error } = await supabase
     .from('edicoes')
     .select('*')
+    .order('ordem_exibicao', { ascending: true, nullsFirst: false })
     .order('data_publicacao', { ascending: false })
     .order('created_at', { ascending: false });
 
@@ -144,6 +145,7 @@ export async function criarEdicao(
         numero_edicao: dados.numero_edicao.trim(),
         data_publicacao: dados.data_publicacao,
         descricao: dados.descricao?.trim() || null,
+        ordem_exibicao: dados.ordem_exibicao ?? null,
         pdf_url: pdfUpload.url,
         pdf_path: pdfUpload.path,
         capa_url: capaUpload?.url ?? null,
@@ -181,6 +183,8 @@ export async function atualizarEdicao(
       numero_edicao: dados.numero_edicao.trim(),
       data_publicacao: dados.data_publicacao,
       descricao: dados.descricao?.trim() || null,
+      ordem_exibicao:
+        dados.ordem_exibicao !== undefined ? dados.ordem_exibicao : undefined,
     })
     .eq('id', id)
     .select('*')
@@ -208,4 +212,23 @@ export async function excluirEdicao(edicao: Edicao): Promise<void> {
   }
 
   await client.storage.from(BUCKET_EDICOES).remove(arquivos);
+}
+
+export async function salvarOrdemEdicoes(
+  itens: Array<{ id: string; ordem_exibicao: number }>,
+): Promise<void> {
+  const client = assertSupabase();
+
+  await Promise.all(
+    itens.map(async ({ id, ordem_exibicao }) => {
+      const { error } = await client
+        .from('edicoes')
+        .update({ ordem_exibicao })
+        .eq('id', id);
+
+      if (error) {
+        throw new Error(`Erro ao salvar ordem das edições: ${error.message}`);
+      }
+    }),
+  );
 }
