@@ -62,7 +62,7 @@ export function EdicaoCard({
         )}
 
         {maisRecente && (
-          <span className="absolute top-3 left-3 rounded bg-red-700 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white shadow-xs">
+          <span className="absolute top-3 left-3 rounded bg-red-700 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white shadow-sm">
             Edição Atual
           </span>
         )}

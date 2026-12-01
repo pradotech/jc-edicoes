@@ -90,7 +90,7 @@ export function BarraExploracaoEditorial({
   }
 
   return (
-    <section className="mb-8 overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-xs">
+    <section className="mb-8 overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm">
       {/* Faixa superior institucional com abas */}
       <div className="flex flex-col justify-between gap-4 border-b border-stone-200 bg-[#0f2942] px-5 py-4 text-white sm:flex-row sm:items-center sm:px-6">
         <div>
@@ -106,7 +106,7 @@ export function BarraExploracaoEditorial({
             onClick={() => setAbaAtiva('data')}
             className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition ${
               abaAtiva === 'data'
-                ? 'bg-white text-[#0f2942] shadow-xs'
+                ? 'bg-white text-[#0f2942] shadow-sm'
                 : 'text-blue-100 hover:bg-white/10'
             }`}
           >
@@ -119,7 +119,7 @@ export function BarraExploracaoEditorial({
             onClick={() => setAbaAtiva('nascimento')}
             className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition ${
               abaAtiva === 'nascimento'
-                ? 'bg-white text-[#0f2942] shadow-xs'
+                ? 'bg-white text-[#0f2942] shadow-sm'
                 : 'text-blue-100 hover:bg-white/10'
             }`}
           >
@@ -132,7 +132,7 @@ export function BarraExploracaoEditorial({
             onClick={() => setAbaAtiva('maquina')}
             className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition ${
               abaAtiva === 'maquina'
-                ? 'bg-white text-[#0f2942] shadow-xs'
+                ? 'bg-white text-[#0f2942] shadow-sm'
                 : 'text-blue-100 hover:bg-white/10'
             }`}
           >

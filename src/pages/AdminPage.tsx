@@ -204,7 +204,7 @@ export function AdminPage() {
   if (!autenticado) {
     return (
       <main className="mx-auto flex min-h-[70vh] max-w-md items-center px-4 py-12">
-        <div className="w-full rounded-xl border border-neutral-200 bg-white p-6 shadow-xs sm:p-8">
+        <div className="w-full rounded-xl border border-neutral-200 bg-white p-6 shadow-sm sm:p-8">
           <div className="mb-6 flex justify-center border-b border-neutral-100 pb-5">
             <LogoJC imgClassName="h-14 w-auto" />
           </div>
@@ -307,7 +307,7 @@ export function AdminPage() {
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
         {/* Formulário de Upload */}
         <section className="lg:col-span-5">
-          <div className="rounded-xl border border-neutral-200 bg-white p-6 shadow-xs">
+          <div className="rounded-xl border border-neutral-200 bg-white p-6 shadow-sm">
             <h2 className="mb-1 font-serif text-lg font-bold text-neutral-900">
               Publicar nova edição
             </h2>
@@ -470,7 +470,7 @@ export function AdminPage() {
 
         {/* Lista de edições publicadas */}
         <section className="lg:col-span-7">
-          <div className="rounded-xl border border-neutral-200 bg-white shadow-xs">
+          <div className="rounded-xl border border-neutral-200 bg-white shadow-sm">
             <div className="border-b border-neutral-200 px-6 py-4">
               <h2 className="font-serif text-lg font-bold text-neutral-900">
                 Edições publicadas ({edicoes.length})

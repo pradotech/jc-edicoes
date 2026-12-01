@@ -11,9 +11,9 @@ import {
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
-import * as pdfjsLib from 'pdfjs-dist';
-import type { PDFDocumentProxy } from 'pdfjs-dist';
-import pdfjsWorker from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
+import type { PDFDocumentProxy } from 'pdfjs-dist/types/src/display/api';
+import pdfjsWorker from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   baixarArquivoPdf,
@@ -224,7 +224,7 @@ export function PdfViewerModal({ edicao, onClose }: PdfViewerModalProps) {
   return (
     <div
       ref={containerRef}
-      className="fixed inset-0 z-50 flex h-dvh w-screen flex-col bg-neutral-950"
+      className="fixed inset-0 z-50 flex h-screen w-screen flex-col bg-neutral-950"
       role="dialog"
       aria-modal="true"
       aria-label={`Leitura da edição ${edicao.numero_edicao}`}
@@ -383,7 +383,7 @@ export function PdfViewerModal({ edicao, onClose }: PdfViewerModalProps) {
               type="button"
               onClick={irParaAnterior}
               disabled={paginaAtual <= 1}
-              className="fixed top-1/2 left-4 hidden -translate-y-1/2 rounded-full border border-neutral-700 bg-neutral-900/80 p-2.5 text-white shadow-lg backdrop-blur-xs transition hover:bg-neutral-800 disabled:opacity-20 md:flex"
+              className="fixed top-1/2 left-4 hidden -translate-y-1/2 rounded-full border border-neutral-700 bg-neutral-900/80 p-2.5 text-white shadow-lg backdrop-blur-sm transition hover:bg-neutral-800 disabled:opacity-20 md:flex"
               aria-label="Página anterior"
             >
               <ChevronLeft className="h-5 w-5" />
@@ -392,7 +392,7 @@ export function PdfViewerModal({ edicao, onClose }: PdfViewerModalProps) {
               type="button"
               onClick={irParaProxima}
               disabled={paginaAtual >= totalPaginas}
-              className="fixed top-1/2 right-4 hidden -translate-y-1/2 rounded-full border border-neutral-700 bg-neutral-900/80 p-2.5 text-white shadow-lg backdrop-blur-xs transition hover:bg-neutral-800 disabled:opacity-20 md:flex"
+              className="fixed top-1/2 right-4 hidden -translate-y-1/2 rounded-full border border-neutral-700 bg-neutral-900/80 p-2.5 text-white shadow-lg backdrop-blur-sm transition hover:bg-neutral-800 disabled:opacity-20 md:flex"
               aria-label="Próxima página"
             >
               <ChevronRight className="h-5 w-5" />

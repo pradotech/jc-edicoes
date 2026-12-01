@@ -306,7 +306,7 @@ export function PortalLeitorPage() {
                 <button
                   type="button"
                   onClick={() => abrirEdicao(edicao)}
-                  className="h-24 w-18 shrink-0 cursor-pointer overflow-hidden rounded border border-stone-200 bg-stone-100"
+                  className="h-24 w-[4.5rem] shrink-0 cursor-pointer overflow-hidden rounded border border-stone-200 bg-stone-100"
                 >
                   {edicao.capa_url ? (
                     <img
