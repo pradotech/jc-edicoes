@@ -1,10 +1,13 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
+import { useAutoAtualizacao } from './hooks/useAutoAtualizacao';
 import { AdminPage } from './pages/AdminPage';
 import { PortalLeitorPage } from './pages/PortalLeitorPage';
 
 export function App() {
+  useAutoAtualizacao();
+
   return (
     <BrowserRouter>
       <div className="flex min-h-screen flex-col bg-neutral-50">

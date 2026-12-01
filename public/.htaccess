@@ -1,25 +1,33 @@
 <IfModule mod_rewrite.c>
   RewriteEngine On
-  RewriteBase /
 
-  # Não reescrever arquivos ou pastas existentes
+  # Não reescrever arquivos e diretórios reais
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
-  RewriteRule . /index.html [L]
+
+  # Redirecionar rotas da SPA (ex: /admin) para o index.html
+  RewriteRule ^ index.html [L]
 </IfModule>
 
-# Evitar cache agressivo do index.html na HostGator para que atualizações do portal apareçam imediatamente
-<FilesMatch "^index\.html$">
+# Impedir qualquer cache no index.html e version.json (garante versão sempre atual)
+<FilesMatch "^(index\.html|version\.json)$">
+  FileETag None
   <IfModule mod_headers.c>
-    Header set Cache-Control "no-cache, no-store, must-revalidate"
+    Header unset ETag
+    Header set Cache-Control "no-cache, no-store, must-revalidate, max-age=0"
     Header set Pragma "no-cache"
-    Header set Expires "0"
+    Header set Expires "Thu, 01 Jan 1970 00:00:00 GMT"
   </IfModule>
 </FilesMatch>
 
-# Manter cache longo apenas para assets com hash gerados pelo Vite
-<FilesMatch "\.(js|css|png|jpg|jpeg|webp|svg|woff2)$">
-  <IfModule mod_headers.c>
+# Cache longo apenas para assets estáticos com hash gerados pelo Vite
+<IfModule mod_headers.c>
+  <FilesMatch "\.(js|mjs|css|woff2|svg|png|webp|jpg|jpeg)$">
     Header set Cache-Control "public, max-age=31536000, immutable"
-  </IfModule>
-</FilesMatch>
+  </FilesMatch>
+</IfModule>
+
+# Compressão GZIP para carregamento mais rápido na HostGator
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/css application/javascript application/json image/svg+xml
+</IfModule>

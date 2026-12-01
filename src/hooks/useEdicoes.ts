@@ -60,8 +60,19 @@ export function useEdicoes() {
       }
     });
 
+    const handleRetornoAba = () => {
+      if (document.visibilityState === 'visible') {
+        void carregar();
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleRetornoAba);
+    window.addEventListener('focus', handleRetornoAba);
+
     return () => {
       cancelarAssinatura();
+      document.removeEventListener('visibilitychange', handleRetornoAba);
+      window.removeEventListener('focus', handleRetornoAba);
     };
   }, [carregar]);
 
