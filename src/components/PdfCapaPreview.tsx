@@ -87,7 +87,7 @@ export function PdfCapaPreview({
       <img
         src={imagemUrl}
         alt={`Pré-visualização da ${titulo}`}
-        className="h-full w-full object-cover object-top transition duration-300 group-hover:scale-[1.02]"
+        className="h-full w-full object-contain transition duration-300 group-hover:scale-[1.02]"
       />
     );
   }

@@ -42,14 +42,14 @@ export function EdicaoCard({
       <button
         type="button"
         onClick={() => onLer(edicao)}
-        className="relative aspect-[3/4] w-full cursor-pointer overflow-hidden border-b border-stone-200 bg-stone-100 text-left focus:outline-none"
+        className="relative aspect-[2/3] w-full cursor-pointer overflow-hidden border-b border-stone-200 bg-white text-left focus:outline-none"
         aria-label={`Abrir edição ${edicao.numero_edicao}`}
       >
         {edicao.capa_url ? (
           <img
             src={edicao.capa_url}
             alt={`Capa da ${edicao.titulo}`}
-            className="h-full w-full object-cover object-top transition duration-300 group-hover:scale-[1.02]"
+            className="h-full w-full object-contain transition duration-300 group-hover:scale-[1.02]"
             loading="lazy"
           />
         ) : (
