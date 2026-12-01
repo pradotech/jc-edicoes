@@ -12,6 +12,8 @@ import { PdfCapaPreview } from './PdfCapaPreview';
 
 type AbaExploracao = 'data' | 'nascimento' | 'maquina';
 
+const MOSTRAR_ABAS_ESPECIAIS = false;
+
 interface BarraExploracaoEditorialProps {
   edicoes: Edicao[];
   anosDisponiveis: string[];
@@ -114,31 +116,35 @@ export function BarraExploracaoEditorial({
             <span>Por Ano e Mês</span>
           </button>
 
-          <button
-            type="button"
-            onClick={() => setAbaAtiva('nascimento')}
-            className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition ${
-              abaAtiva === 'nascimento'
-                ? 'bg-white text-[#0f2942] shadow-sm'
-                : 'text-blue-100 hover:bg-white/10'
-            }`}
-          >
-            <Cake className="h-3.5 w-3.5" />
-            <span>Dia em que Nasceu</span>
-          </button>
+          {MOSTRAR_ABAS_ESPECIAIS && (
+            <>
+              <button
+                type="button"
+                onClick={() => setAbaAtiva('nascimento')}
+                className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition ${
+                  abaAtiva === 'nascimento'
+                    ? 'bg-white text-[#0f2942] shadow-sm'
+                    : 'text-blue-100 hover:bg-white/10'
+                }`}
+              >
+                <Cake className="h-3.5 w-3.5" />
+                <span>Dia em que Nasceu</span>
+              </button>
 
-          <button
-            type="button"
-            onClick={() => setAbaAtiva('maquina')}
-            className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition ${
-              abaAtiva === 'maquina'
-                ? 'bg-white text-[#0f2942] shadow-sm'
-                : 'text-blue-100 hover:bg-white/10'
-            }`}
-          >
-            <Clock className="h-3.5 w-3.5" />
-            <span>Máquina do Tempo</span>
-          </button>
+              <button
+                type="button"
+                onClick={() => setAbaAtiva('maquina')}
+                className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition ${
+                  abaAtiva === 'maquina'
+                    ? 'bg-white text-[#0f2942] shadow-sm'
+                    : 'text-blue-100 hover:bg-white/10'
+                }`}
+              >
+                <Clock className="h-3.5 w-3.5" />
+                <span>Máquina do Tempo</span>
+              </button>
+            </>
+          )}
         </div>
       </div>
 
