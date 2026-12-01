@@ -8,7 +8,7 @@ interface LogoJCProps {
 
 export function LogoJC({
   className = '',
-  imgClassName = 'h-10 w-auto sm:h-11',
+  imgClassName = 'h-14 w-auto sm:h-16 md:h-20',
 }: LogoJCProps) {
   return (
     <div className={`flex items-center gap-2.5 sm:gap-3 ${className}`}>
