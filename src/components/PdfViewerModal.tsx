@@ -1,7 +1,5 @@
 import {
   Check,
-  ChevronLeft,
-  ChevronRight,
   Download,
   Loader2,
   Maximize2,
@@ -14,7 +12,7 @@ import {
 import * as pdfjsLib from 'pdfjs-dist';
 import type { PDFDocumentProxy } from 'pdfjs-dist/types/src/display/api';
 import pdfjsWorker from 'pdfjs-dist/build/pdf.worker.min.js?url';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   baixarArquivoPdf,
   compartilharEdicao,
@@ -24,92 +22,82 @@ import type { Edicao } from '../types/edicao';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfjsWorker;
 
-interface PdfViewerModalProps {
-  edicao: Edicao | null;
-  onClose: () => void;
+interface PaginaPdfProps {
+  pdfDoc: PDFDocumentProxy;
+  numeroPagina: number;
+  zoom: number;
+  larguraContainer: number;
+  onVisivel: (pagina: number) => void;
 }
 
-export function PdfViewerModal({ edicao, onClose }: PdfViewerModalProps) {
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const viewerAreaRef = useRef<HTMLDivElement | null>(null);
+function PaginaPdf({
+  pdfDoc,
+  numeroPagina,
+  zoom,
+  larguraContainer,
+  onVisivel,
+}: PaginaPdfProps) {
+  const wrapperRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [deveRenderizar, setDeveRenderizar] = useState(numeroPagina <= 2);
+  const [carregandoPagina, setCarregandoPagina] = useState(true);
 
-  const [pdfDoc, setPdfDoc] = useState<PDFDocumentProxy | null>(null);
-  const [totalPaginas, setTotalPaginas] = useState(0);
-  const [paginaAtual, setPaginaAtual] = useState(1);
-  const [zoom, setZoom] = useState(1);
-  const [carregandoPdf, setCarregandoPdf] = useState(false);
-  const [erroPdf, setErroPdf] = useState(false);
-  const [larguraContainer, setLarguraContainer] = useState(0);
-
-  const [emTelaCheia, setEmTelaCheia] = useState(false);
-  const [linkCopiado, setLinkCopiado] = useState(false);
-
-  // Carrega o documento PDF quando uma edição é aberta
+  // Lazy rendering: renderiza quando a página entra ou se aproxima da área visível
   useEffect(() => {
-    if (!edicao) {
-      setPdfDoc(null);
-      setTotalPaginas(0);
-      setPaginaAtual(1);
-      setZoom(1);
-      setErroPdf(false);
+    const el = wrapperRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setDeveRenderizar(true);
       return;
     }
 
-    let cancelado = false;
-    setCarregandoPdf(true);
-    setErroPdf(false);
-    setPaginaAtual(1);
-    setZoom(1);
-
-    const loadingTask = pdfjsLib.getDocument({ url: edicao.pdf_url });
-
-    loadingTask.promise
-      .then((doc) => {
-        if (cancelado) {
-          void loadingTask.destroy();
-          return;
+    const observerRender = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setDeveRenderizar(true);
         }
-        setPdfDoc(doc);
-        setTotalPaginas(doc.numPages);
-        setCarregandoPdf(false);
-      })
-      .catch(() => {
-        if (!cancelado) {
-          setErroPdf(true);
-          setCarregandoPdf(false);
+      },
+      { rootMargin: '800px 0px' },
+    );
+
+    const observerAtiva = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          onVisivel(numeroPagina);
         }
-      });
+      },
+      { threshold: 0.45 },
+    );
+
+    observerRender.observe(el);
+    observerAtiva.observe(el);
 
     return () => {
-      cancelado = true;
-      void loadingTask.destroy();
+      observerRender.disconnect();
+      observerAtiva.disconnect();
     };
-  }, [edicao]);
+  }, [numeroPagina, onVisivel]);
 
-  // Renderiza a página atual no canvas com alta nitidez
   useEffect(() => {
-    if (!pdfDoc || !canvasRef.current || !viewerAreaRef.current) return;
+    if (!deveRenderizar || !canvasRef.current) return;
 
     let cancelado = false;
     let renderTask: { cancel: () => void; promise: Promise<void> } | null = null;
 
-    async function renderizarPagina() {
-      if (!pdfDoc || !canvasRef.current || !viewerAreaRef.current) return;
+    async function renderizar() {
+      if (!canvasRef.current) return;
 
       try {
-        const page = await pdfDoc.getPage(paginaAtual);
+        const page = await pdfDoc.getPage(numeroPagina);
         if (cancelado) return;
 
-        const area = viewerAreaRef.current;
-        const paddingHorizontal = window.innerWidth < 640 ? 16 : 120;
+        const baseWidth = larguraContainer > 0 ? larguraContainer : window.innerWidth;
+        const paddingHorizontal = window.innerWidth < 640 ? 16 : 64;
         const larguraDisponivel = Math.max(
           280,
-          Math.min(area.clientWidth - paddingHorizontal, 1150),
+          Math.min(baseWidth - paddingHorizontal, 1100),
         );
 
         const viewportBase = page.getViewport({ scale: 1 });
-        // Ajusta à largura para leitura confortável (com rolagem vertical da página)
         const escalaAjuste = Math.min(larguraDisponivel / viewportBase.width, 2.5);
         const escalaFinal = Math.max(0.4, escalaAjuste * zoom);
 
@@ -132,40 +120,110 @@ export function PdfViewerModal({ edicao, onClose }: PdfViewerModalProps) {
 
         await renderTask.promise;
         if (!cancelado) {
-          area.scrollTo({ top: 0 });
+          setCarregandoPagina(false);
         }
       } catch {
-        // Ignora cancelamento de renderização ao trocar rápido de página/zoom
+        // Ignora cancelamento ao alterar zoom rapidamente
       }
     }
 
-    void renderizarPagina();
+    void renderizar();
 
     return () => {
       cancelado = true;
       renderTask?.cancel();
     };
-  }, [pdfDoc, paginaAtual, zoom, larguraContainer]);
+  }, [pdfDoc, numeroPagina, zoom, larguraContainer, deveRenderizar]);
 
-  const irParaAnterior = useCallback(() => {
-    setPaginaAtual((p) => Math.max(1, p - 1));
-  }, []);
+  return (
+    <div
+      ref={wrapperRef}
+      className="relative flex min-h-[420px] items-center justify-center"
+    >
+      {carregandoPagina && (
+        <div className="absolute inset-0 flex items-center justify-center rounded bg-neutral-800/60 text-xs text-neutral-300">
+          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+          Página {numeroPagina}
+        </div>
+      )}
+      <canvas
+        ref={canvasRef}
+        className="mx-auto block rounded bg-white shadow-2xl"
+      />
+    </div>
+  );
+}
 
-  const irParaProxima = useCallback(() => {
-    setPaginaAtual((p) => Math.min(totalPaginas, p + 1));
-  }, [totalPaginas]);
+interface PdfViewerModalProps {
+  edicao: Edicao | null;
+  onClose: () => void;
+}
 
-  // Atalhos de teclado e trava de scroll do fundo
+export function PdfViewerModal({ edicao, onClose }: PdfViewerModalProps) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const viewerAreaRef = useRef<HTMLDivElement | null>(null);
+
+  const [pdfDoc, setPdfDoc] = useState<PDFDocumentProxy | null>(null);
+  const [totalPaginas, setTotalPaginas] = useState(0);
+  const [paginaVisivel, setPaginaVisivel] = useState(1);
+  const [zoom, setZoom] = useState(1);
+  const [carregandoPdf, setCarregandoPdf] = useState(false);
+  const [erroPdf, setErroPdf] = useState(false);
+  const [larguraContainer, setLarguraContainer] = useState(0);
+
+  const [emTelaCheia, setEmTelaCheia] = useState(false);
+  const [linkCopiado, setLinkCopiado] = useState(false);
+
+  // Carrega o documento PDF quando uma edição é aberta
+  useEffect(() => {
+    if (!edicao) {
+      setPdfDoc(null);
+      setTotalPaginas(0);
+      setPaginaVisivel(1);
+      setZoom(1);
+      setErroPdf(false);
+      return;
+    }
+
+    let cancelado = false;
+    setCarregandoPdf(true);
+    setErroPdf(false);
+    setPaginaVisivel(1);
+    setZoom(1);
+
+    const loadingTask = pdfjsLib.getDocument({ url: edicao.pdf_url });
+
+    loadingTask.promise
+      .then((doc) => {
+        if (cancelado) {
+          void loadingTask.destroy();
+          return;
+        }
+        setPdfDoc(doc);
+        setTotalPaginas(doc.numPages);
+        setLarguraContainer(viewerAreaRef.current?.clientWidth ?? window.innerWidth);
+        setCarregandoPdf(false);
+      })
+      .catch(() => {
+        if (!cancelado) {
+          setErroPdf(true);
+          setCarregandoPdf(false);
+        }
+      });
+
+    return () => {
+      cancelado = true;
+      void loadingTask.destroy();
+    };
+  }, [edicao]);
+
+  // Atalhos de teclado, resize e trava de scroll do fundo
   useEffect(() => {
     if (!edicao) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && !document.fullscreenElement) {
         onClose();
-      } else if (e.key === 'ArrowLeft') {
-        irParaAnterior();
-      } else if (e.key === 'ArrowRight') {
-        irParaProxima();
       }
     };
 
@@ -189,7 +247,7 @@ export function PdfViewerModal({ edicao, onClose }: PdfViewerModalProps) {
       document.removeEventListener('fullscreenchange', handleFullscreenChange);
       document.body.style.overflow = '';
     };
-  }, [edicao, onClose, irParaAnterior, irParaProxima]);
+  }, [edicao, onClose]);
 
   if (!edicao) return null;
 
@@ -243,32 +301,12 @@ export function PdfViewerModal({ edicao, onClose }: PdfViewerModalProps) {
           </h2>
         </div>
 
-        {/* Controles de página e zoom */}
+        {/* Indicador de página e controles de zoom */}
         {totalPaginas > 0 && (
-          <div className="flex items-center gap-1 rounded-md border border-neutral-800 bg-neutral-950/70 px-1.5 py-1">
-            <button
-              type="button"
-              onClick={irParaAnterior}
-              disabled={paginaAtual <= 1}
-              className="rounded p-1 text-neutral-300 transition hover:bg-neutral-800 disabled:opacity-30"
-              title="Página anterior"
-              aria-label="Página anterior"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-            <span className="px-2 text-xs font-medium text-neutral-200 tabular-nums">
-              {paginaAtual} / {totalPaginas}
+          <div className="flex items-center gap-1 rounded-md border border-neutral-800 bg-neutral-950/70 px-2 py-1">
+            <span className="px-1.5 text-xs font-medium text-neutral-200 tabular-nums">
+              Pág. {paginaVisivel} / {totalPaginas}
             </span>
-            <button
-              type="button"
-              onClick={irParaProxima}
-              disabled={paginaAtual >= totalPaginas}
-              className="rounded p-1 text-neutral-300 transition hover:bg-neutral-800 disabled:opacity-30"
-              title="Próxima página"
-              aria-label="Próxima página"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </button>
 
             <div className="mx-1 hidden h-4 w-px bg-neutral-800 sm:block" />
 
@@ -352,51 +390,37 @@ export function PdfViewerModal({ edicao, onClose }: PdfViewerModalProps) {
         </div>
       </div>
 
-      {/* Área central de leitura do jornal */}
+      {/* Área central com todas as páginas em rolagem vertical contínua */}
       <div
         ref={viewerAreaRef}
-        className="relative flex min-h-0 flex-1 items-start justify-center overflow-auto bg-neutral-900 p-3 sm:p-6"
+        className="relative flex-1 overflow-auto bg-neutral-900 px-2 py-4 sm:px-6 sm:py-6"
       >
         {carregandoPdf ? (
-          <div className="my-auto flex flex-col items-center gap-3 text-neutral-300">
+          <div className="flex h-full flex-col items-center justify-center gap-3 text-neutral-300">
             <Loader2 className="h-8 w-8 animate-spin" />
             <span className="text-sm">Carregando edição...</span>
           </div>
-        ) : erroPdf ? (
+        ) : erroPdf || !pdfDoc ? (
           <iframe
             src={`${edicao.pdf_url}#toolbar=1&navpanes=0`}
             title={`PDF - ${edicao.titulo}`}
             className="h-full w-full rounded border-0 bg-white"
           />
         ) : (
-          <canvas
-            ref={canvasRef}
-            className="mx-auto rounded bg-white shadow-2xl"
-          />
-        )}
-
-        {/* Setas laterais flutuantes para folhear no desktop */}
-        {totalPaginas > 1 && !carregandoPdf && !erroPdf && (
-          <>
-            <button
-              type="button"
-              onClick={irParaAnterior}
-              disabled={paginaAtual <= 1}
-              className="fixed top-1/2 left-4 hidden -translate-y-1/2 rounded-full border border-neutral-700 bg-neutral-900/80 p-2.5 text-white shadow-lg backdrop-blur-sm transition hover:bg-neutral-800 disabled:opacity-20 md:flex"
-              aria-label="Página anterior"
-            >
-              <ChevronLeft className="h-5 w-5" />
-            </button>
-            <button
-              type="button"
-              onClick={irParaProxima}
-              disabled={paginaAtual >= totalPaginas}
-              className="fixed top-1/2 right-4 hidden -translate-y-1/2 rounded-full border border-neutral-700 bg-neutral-900/80 p-2.5 text-white shadow-lg backdrop-blur-sm transition hover:bg-neutral-800 disabled:opacity-20 md:flex"
-              aria-label="Próxima página"
-            >
-              <ChevronRight className="h-5 w-5" />
-            </button>
-          </>
+          <div className="mx-auto flex flex-col items-center gap-4 sm:gap-6">
+            {Array.from({ length: totalPaginas }, (_, idx) => idx + 1).map(
+              (numeroPagina) => (
+                <PaginaPdf
+                  key={numeroPagina}
+                  pdfDoc={pdfDoc}
+                  numeroPagina={numeroPagina}
+                  zoom={zoom}
+                  larguraContainer={larguraContainer}
+                  onVisivel={setPaginaVisivel}
+                />
+              ),
+            )}
+          </div>
         )}
       </div>
     </div>
