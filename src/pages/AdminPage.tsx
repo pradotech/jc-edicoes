@@ -12,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import { useRef, useState, type FormEvent } from 'react';
+import { LogoJC } from '../components/LogoJC';
 import { PdfViewerModal } from '../components/PdfViewerModal';
 import { useAuth } from '../hooks/useAuth';
 import { useEdicoes } from '../hooks/useEdicoes';
@@ -204,6 +205,10 @@ export function AdminPage() {
     return (
       <main className="mx-auto flex min-h-[70vh] max-w-md items-center px-4 py-12">
         <div className="w-full rounded-xl border border-neutral-200 bg-white p-6 shadow-xs sm:p-8">
+          <div className="mb-6 flex justify-center border-b border-neutral-100 pb-5">
+            <LogoJC imgClassName="h-14 w-auto" />
+          </div>
+
           <div className="mb-6 flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#0f2942]/10 text-[#0f2942]">
               <Lock className="h-5 w-5" />
