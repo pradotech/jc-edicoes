@@ -1,6 +1,6 @@
 import { FileText } from 'lucide-react';
-import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
-import pdfjsWorker from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
+import * as pdfjsLib from 'pdfjs-dist';
+import pdfjsWorker from 'pdfjs-dist/build/pdf.worker.min.js?url';
 import { useEffect, useState } from 'react';
 import { formatarDataBR } from '../lib/formatters';
 
@@ -59,7 +59,6 @@ export function PdfCapaPreview({
         await page.render({
           canvasContext: context,
           viewport,
-          canvas,
         }).promise;
 
         if (!cancelado) {

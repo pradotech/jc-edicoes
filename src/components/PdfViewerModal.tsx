@@ -11,9 +11,9 @@ import {
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
-import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
+import * as pdfjsLib from 'pdfjs-dist';
 import type { PDFDocumentProxy } from 'pdfjs-dist/types/src/display/api';
-import pdfjsWorker from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
+import pdfjsWorker from 'pdfjs-dist/build/pdf.worker.min.js?url';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   baixarArquivoPdf,
@@ -128,7 +128,6 @@ export function PdfViewerModal({ edicao, onClose }: PdfViewerModalProps) {
         renderTask = page.render({
           canvasContext: context,
           viewport,
-          canvas,
         });
 
         await renderTask.promise;
