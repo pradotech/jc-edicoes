@@ -99,10 +99,19 @@ function PaginaPdf({
 
         const viewportBase = page.getViewport({ scale: 1 });
         const escalaAjuste = Math.min(larguraDisponivel / viewportBase.width, 2.5);
-        const escalaFinal = Math.max(0.4, escalaAjuste * zoom);
+        const escalaVisual = Math.max(0.4, escalaAjuste * zoom);
 
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const viewport = page.getViewport({ scale: escalaFinal * dpr });
+        // No celular, garante alta resolução interna (~1400px+) para manter nitidez no pinch-zoom
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        const escalaMinimaMobile =
+          window.innerWidth < 768 ? 1400 / viewportBase.width : 0;
+        const escalaRender = Math.min(
+          Math.max(escalaVisual * dpr, escalaMinimaMobile),
+          3.5,
+        );
+
+        const viewportVisual = page.getViewport({ scale: escalaVisual });
+        const viewport = page.getViewport({ scale: escalaRender });
 
         const canvas = canvasRef.current;
         const context = canvas.getContext('2d');
@@ -110,8 +119,8 @@ function PaginaPdf({
 
         canvas.width = Math.floor(viewport.width);
         canvas.height = Math.floor(viewport.height);
-        canvas.style.width = `${Math.floor(viewport.width / dpr)}px`;
-        canvas.style.height = `${Math.floor(viewport.height / dpr)}px`;
+        canvas.style.width = `${Math.floor(viewportVisual.width)}px`;
+        canvas.style.height = `${Math.floor(viewportVisual.height)}px`;
 
         renderTask = page.render({
           canvasContext: context,
@@ -308,12 +317,12 @@ export function PdfViewerModal({ edicao, onClose }: PdfViewerModalProps) {
               Pág. {paginaVisivel} / {totalPaginas}
             </span>
 
-            <div className="mx-1 hidden h-4 w-px bg-neutral-800 sm:block" />
+            <div className="mx-1 h-4 w-px bg-neutral-800" />
 
             <button
               type="button"
               onClick={() => setZoom((z) => Math.max(0.6, Number((z - 0.2).toFixed(1))))}
-              className="hidden rounded p-1 text-neutral-300 transition hover:bg-neutral-800 sm:inline-flex"
+              className="inline-flex rounded p-1 text-neutral-300 transition hover:bg-neutral-800"
               title="Diminuir zoom"
               aria-label="Diminuir zoom"
             >
@@ -325,7 +334,7 @@ export function PdfViewerModal({ edicao, onClose }: PdfViewerModalProps) {
             <button
               type="button"
               onClick={() => setZoom((z) => Math.min(2.4, Number((z + 0.2).toFixed(1))))}
-              className="hidden rounded p-1 text-neutral-300 transition hover:bg-neutral-800 sm:inline-flex"
+              className="inline-flex rounded p-1 text-neutral-300 transition hover:bg-neutral-800"
               title="Aumentar zoom"
               aria-label="Aumentar zoom"
             >
