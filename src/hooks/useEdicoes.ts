@@ -3,16 +3,20 @@ import { isSupabaseConfigured } from '../lib/supabaseClient';
 import { assinarEdicoesRealtime, listarEdicoes } from '../services/edicoesService';
 import type { Edicao } from '../types/edicao';
 
+function extrairNumeroEdicao(valor: string): number {
+  const digitos = valor.replace(/\D/g, '');
+  if (!digitos) return -1;
+  const num = Number.parseInt(digitos, 10);
+  return Number.isNaN(num) ? -1 : num;
+}
+
 function ordenarEdicoes(lista: Edicao[]): Edicao[] {
   return [...lista].sort((a, b) => {
-    const ordemA = a.ordem_exibicao;
-    const ordemB = b.ordem_exibicao;
-
-    if (ordemA !== null && ordemB !== null && ordemA !== ordemB) {
-      return ordemA - ordemB;
+    const numA = extrairNumeroEdicao(a.numero_edicao);
+    const numB = extrairNumeroEdicao(b.numero_edicao);
+    if (numA !== numB) {
+      return numB - numA;
     }
-    if (ordemA !== null && ordemB === null) return -1;
-    if (ordemA === null && ordemB !== null) return 1;
 
     const porData = b.data_publicacao.localeCompare(a.data_publicacao);
     if (porData !== 0) return porData;
