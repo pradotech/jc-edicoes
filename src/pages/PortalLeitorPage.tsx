@@ -120,12 +120,6 @@ export function PortalLeitorPage() {
     return filtradas;
   }, [edicoes, busca, anoSelecionado, mesSelecionado, ordenacao]);
 
-  const semFiltros =
-    !busca.trim() &&
-    anoSelecionado === 'todos' &&
-    mesSelecionado === 'todos' &&
-    ordenacao === 'recentes';
-
   return (
     <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       {!isSupabaseConfigured && (
@@ -286,18 +280,17 @@ export function PortalLeitorPage() {
         </div>
       ) : modoVisualizacao === 'grade' ? (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {edicoesFiltradas.map((edicao, index) => (
+          {edicoesFiltradas.map((edicao) => (
             <EdicaoCard
               key={edicao.id}
               edicao={edicao}
               onLer={abrirEdicao}
-              maisRecente={semFiltros && index === 0}
             />
           ))}
         </div>
       ) : (
         <div className="space-y-3">
-          {edicoesFiltradas.map((edicao, index) => (
+          {edicoesFiltradas.map((edicao) => (
             <article
               key={edicao.id}
               className="flex flex-col gap-4 rounded-xl border border-stone-200 bg-white p-4 transition hover:border-[#0f2942]/40 sm:flex-row sm:items-center sm:justify-between"
@@ -329,11 +322,6 @@ export function PortalLeitorPage() {
                     <span className="font-semibold text-[#0f2942]">
                       Edição {edicao.numero_edicao}
                     </span>
-                    {semFiltros && index === 0 && (
-                      <span className="rounded bg-red-700 px-2 py-0.5 text-[10px] font-bold uppercase text-white">
-                        Edição Atual
-                      </span>
-                    )}
                     <span className="inline-flex items-center gap-1">
                       <Calendar className="h-3.5 w-3.5 text-stone-400" />
                       {formatarDataBR(edicao.data_publicacao)}

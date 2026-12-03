@@ -11,14 +11,9 @@ import { PdfCapaPreview } from './PdfCapaPreview';
 interface EdicaoCardProps {
   edicao: Edicao;
   onLer: (edicao: Edicao) => void;
-  maisRecente?: boolean;
 }
 
-export function EdicaoCard({
-  edicao,
-  onLer,
-  maisRecente = false,
-}: EdicaoCardProps) {
+export function EdicaoCard({ edicao, onLer }: EdicaoCardProps) {
   const [copiado, setCopiado] = useState(false);
 
   const handleBaixar = () => {
@@ -59,12 +54,6 @@ export function EdicaoCard({
             numeroEdicao={edicao.numero_edicao}
             dataPublicacao={edicao.data_publicacao}
           />
-        )}
-
-        {maisRecente && (
-          <span className="absolute top-3 left-3 rounded bg-red-700 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white shadow-sm">
-            Edição Atual
-          </span>
         )}
 
         <div className="absolute inset-0 flex items-center justify-center bg-stone-950/0 transition group-hover:bg-stone-950/20">
