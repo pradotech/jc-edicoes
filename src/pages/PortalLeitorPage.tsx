@@ -26,6 +26,8 @@ import {
 import { isSupabaseConfigured } from '../lib/supabaseClient';
 import type { Edicao } from '../types/edicao';
 
+const MOSTRAR_EXPLORACAO_ACERVO = false;
+
 export function PortalLeitorPage() {
   const { edicoes, carregando, erro, novaEdicaoAviso, dispensarAviso } = useEdicoes();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -177,18 +179,20 @@ export function PortalLeitorPage() {
       )}
 
       {/* Faixa editorial com abas: Ano/Mês, Dia em que nasceu, Máquina do tempo */}
-      <BarraExploracaoEditorial
-        edicoes={edicoes}
-        anosDisponiveis={anosDisponiveis}
-        anoSelecionado={anoSelecionado}
-        mesSelecionado={mesSelecionado}
-        mesesDisponiveisNoAno={mesesDisponiveisNoAno}
-        busca={busca}
-        onBuscaChange={setBusca}
-        onSelecionarAno={handleSelecionarAno}
-        onSelecionarMes={setMesSelecionado}
-        onAbrirEdicao={abrirEdicao}
-      />
+      {MOSTRAR_EXPLORACAO_ACERVO && (
+        <BarraExploracaoEditorial
+          edicoes={edicoes}
+          anosDisponiveis={anosDisponiveis}
+          anoSelecionado={anoSelecionado}
+          mesSelecionado={mesSelecionado}
+          mesesDisponiveisNoAno={mesesDisponiveisNoAno}
+          busca={busca}
+          onBuscaChange={setBusca}
+          onSelecionarAno={handleSelecionarAno}
+          onSelecionarMes={setMesSelecionado}
+          onAbrirEdicao={abrirEdicao}
+        />
+      )}
 
       {/* Cabeçalho da grade */}
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 pb-4">
