@@ -2,6 +2,8 @@ import {
   AlertCircle,
   ArrowUpDown,
   Calendar,
+  ChevronLeft,
+  ChevronRight,
   Download,
   Eye,
   LayoutGrid,
@@ -27,6 +29,7 @@ import { isSupabaseConfigured } from '../lib/supabaseClient';
 import type { Edicao } from '../types/edicao';
 
 const MOSTRAR_EXPLORACAO_ACERVO = false;
+const EDICOES_POR_PAGINA = 9;
 
 export function PortalLeitorPage() {
   const { edicoes, carregando, erro, novaEdicaoAviso, dispensarAviso } = useEdicoes();
@@ -37,6 +40,7 @@ export function PortalLeitorPage() {
   const [mesSelecionado, setMesSelecionado] = useState<string>('todos');
   const [ordenacao, setOrdenacao] = useState<'recentes' | 'antigas'>('recentes');
   const [modoVisualizacao, setModoVisualizacao] = useState<'grade' | 'lista'>('grade');
+  const [paginaAtual, setPaginaAtual] = useState(1);
 
   const [edicaoAberta, setEdicaoAberta] = useState<Edicao | null>(null);
   const ultimoIdUrlRef = useRef<string | null>(null);
@@ -121,6 +125,25 @@ export function PortalLeitorPage() {
     }
     return filtradas;
   }, [edicoes, busca, anoSelecionado, mesSelecionado, ordenacao]);
+
+  useEffect(() => {
+    setPaginaAtual(1);
+  }, [busca, anoSelecionado, mesSelecionado, ordenacao]);
+
+  const totalPaginas = Math.max(
+    1,
+    Math.ceil(edicoesFiltradas.length / EDICOES_POR_PAGINA),
+  );
+  const paginaSegura = Math.min(paginaAtual, totalPaginas);
+  const edicoesPaginadas = useMemo(() => {
+    const inicio = (paginaSegura - 1) * EDICOES_POR_PAGINA;
+    return edicoesFiltradas.slice(inicio, inicio + EDICOES_POR_PAGINA);
+  }, [edicoesFiltradas, paginaSegura]);
+
+  const irParaPagina = (pagina: number) => {
+    setPaginaAtual(pagina);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
@@ -284,7 +307,7 @@ export function PortalLeitorPage() {
         </div>
       ) : modoVisualizacao === 'grade' ? (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {edicoesFiltradas.map((edicao) => (
+          {edicoesPaginadas.map((edicao) => (
             <EdicaoCard
               key={edicao.id}
               edicao={edicao}
@@ -294,7 +317,7 @@ export function PortalLeitorPage() {
         </div>
       ) : (
         <div className="space-y-3">
-          {edicoesFiltradas.map((edicao) => (
+          {edicoesPaginadas.map((edicao) => (
             <article
               key={edicao.id}
               className="flex flex-col gap-4 rounded-xl border border-stone-200 bg-white p-4 transition hover:border-[#0f2942]/40 sm:flex-row sm:items-center sm:justify-between"
@@ -376,6 +399,49 @@ export function PortalLeitorPage() {
             </article>
           ))}
         </div>
+      )}
+
+      {/* Paginação */}
+      {!carregando && totalPaginas > 1 && (
+        <nav
+          className="mt-8 flex flex-wrap items-center justify-center gap-2"
+          aria-label="Paginação de edições"
+        >
+          <button
+            type="button"
+            disabled={paginaSegura <= 1}
+            onClick={() => irParaPagina(paginaSegura - 1)}
+            className="inline-flex items-center gap-1 rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs font-semibold text-stone-700 transition hover:bg-stone-50 disabled:opacity-40"
+          >
+            <ChevronLeft className="h-4 w-4" />
+            Anterior
+          </button>
+
+          {Array.from({ length: totalPaginas }, (_, idx) => idx + 1).map((num) => (
+            <button
+              key={num}
+              type="button"
+              onClick={() => irParaPagina(num)}
+              className={`min-w-[36px] rounded-lg border px-3 py-2 text-xs font-semibold transition ${
+                num === paginaSegura
+                  ? 'border-[#0f2942] bg-[#0f2942] text-white'
+                  : 'border-stone-300 bg-white text-stone-700 hover:bg-stone-50'
+              }`}
+            >
+              {num}
+            </button>
+          ))}
+
+          <button
+            type="button"
+            disabled={paginaSegura >= totalPaginas}
+            onClick={() => irParaPagina(paginaSegura + 1)}
+            className="inline-flex items-center gap-1 rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs font-semibold text-stone-700 transition hover:bg-stone-50 disabled:opacity-40"
+          >
+            Próxima
+            <ChevronRight className="h-4 w-4" />
+          </button>
+        </nav>
       )}
 
       <PdfViewerModal edicao={edicaoAberta} onClose={fecharEdicao} />

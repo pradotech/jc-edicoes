@@ -1,3 +1,4 @@
+import { gerarCapaDoPdf } from '../lib/pdfCapaGenerator';
 import { supabase } from '../lib/supabaseClient';
 import type {
   AtualizarEdicaoInput,
@@ -134,8 +135,17 @@ export async function criarEdicao(
   let capaUpload: { url: string; path: string } | null = null;
 
   try {
-    if (capaFile) {
-      capaUpload = await uploadArquivo('capas', capaFile);
+    let arquivoCapa = capaFile ?? null;
+    if (!arquivoCapa) {
+      try {
+        arquivoCapa = await gerarCapaDoPdf(pdfFile);
+      } catch {
+        // Segue sem capa caso o navegador não consiga renderizar o PDF
+      }
+    }
+
+    if (arquivoCapa) {
+      capaUpload = await uploadArquivo('capas', arquivoCapa);
     }
 
     const { data, error } = await client
@@ -231,4 +241,27 @@ export async function salvarOrdemEdicoes(
       }
     }),
   );
+}
+
+export async function gerarESalvarCapaEdicao(edicao: Edicao): Promise<Edicao> {
+  const client = assertSupabase();
+  const capaGerada = await gerarCapaDoPdf(edicao.pdf_url);
+  const capaUpload = await uploadArquivo('capas', capaGerada);
+
+  const { data, error } = await client
+    .from('edicoes')
+    .update({
+      capa_url: capaUpload.url,
+      capa_path: capaUpload.path,
+    })
+    .eq('id', edicao.id)
+    .select('*')
+    .single();
+
+  if (error) {
+    await client.storage.from(BUCKET_EDICOES).remove([capaUpload.path]);
+    throw new Error(`Erro ao salvar capa da edição: ${error.message}`);
+  }
+
+  return data as Edicao;
 }

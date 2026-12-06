@@ -25,6 +25,7 @@ import {
   atualizarEdicao,
   criarEdicao,
   excluirEdicao,
+  gerarESalvarCapaEdicao,
   salvarOrdemEdicoes,
 } from '../services/edicoesService';
 import type { Edicao } from '../types/edicao';
@@ -71,6 +72,9 @@ export function AdminPage() {
   const [editDescricao, setEditDescricao] = useState('');
   const [salvandoEdicao, setSalvandoEdicao] = useState(false);
   const [reordenando, setReordenando] = useState(false);
+  const [gerandoCapasProgresso, setGerandoCapasProgresso] = useState<string | null>(
+    null,
+  );
 
   const [idConfirmandoExclusao, setIdConfirmandoExclusao] = useState<string | null>(null);
   const [excluindoId, setExcluindoId] = useState<string | null>(null);
@@ -200,6 +204,27 @@ export function AdminPage() {
       alert(err instanceof Error ? err.message : 'Erro ao reordenar edições.');
     } finally {
       setReordenando(false);
+    }
+  }
+
+  async function handleGerarCapasFaltantes() {
+    const semCapa = edicoes.filter((ed) => !ed.capa_url);
+    if (semCapa.length === 0 || gerandoCapasProgresso) return;
+
+    try {
+      for (let i = 0; i < semCapa.length; i++) {
+        setGerandoCapasProgresso(`${i + 1} de ${semCapa.length}`);
+        await gerarESalvarCapaEdicao(semCapa[i]);
+      }
+      setSucessoForm(
+        `${semCapa.length} capa(s) gerada(s) com sucesso! O carregamento do portal agora será instantâneo.`,
+      );
+    } catch (err) {
+      alert(
+        err instanceof Error ? err.message : 'Erro ao gerar capas das edições.',
+      );
+    } finally {
+      setGerandoCapasProgresso(null);
     }
   }
 
@@ -502,7 +527,7 @@ export function AdminPage() {
                   <span className="truncate">
                     {capaFile
                       ? capaFile.name
-                      : 'Opcional: JPG, PNG ou WebP da primeira página'}
+                      : 'Opcional: se não enviar, será gerada automaticamente do PDF'}
                   </span>
                 </label>
                 <input
@@ -530,10 +555,34 @@ export function AdminPage() {
         {/* Lista de edições publicadas */}
         <section className="lg:col-span-7">
           <div className="rounded-xl border border-neutral-200 bg-white shadow-sm">
-            <div className="border-b border-neutral-200 px-6 py-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 px-6 py-4">
               <h2 className="font-serif text-lg font-bold text-neutral-900">
                 Edições publicadas ({edicoes.length})
               </h2>
+
+              {edicoes.some((ed) => !ed.capa_url) && (
+                <button
+                  type="button"
+                  disabled={Boolean(gerandoCapasProgresso)}
+                  onClick={() => void handleGerarCapasFaltantes()}
+                  className="inline-flex items-center gap-1.5 rounded-md border border-[#0f2942] bg-[#0f2942]/5 px-3 py-1.5 text-xs font-semibold text-[#0f2942] transition hover:bg-[#0f2942] hover:text-white disabled:opacity-60"
+                >
+                  {gerandoCapasProgresso ? (
+                    <>
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      <span>Gerando {gerandoCapasProgresso}...</span>
+                    </>
+                  ) : (
+                    <>
+                      <ImageIcon className="h-3.5 w-3.5" />
+                      <span>
+                        Gerar capas faltantes (
+                        {edicoes.filter((ed) => !ed.capa_url).length})
+                      </span>
+                    </>
+                  )}
+                </button>
+              )}
             </div>
 
             {carregandoEdicoes ? (
