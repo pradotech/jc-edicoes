@@ -8,19 +8,21 @@ interface LogoJCProps {
 
 export function LogoJC({
   className = '',
-  imgClassName = 'h-14 w-auto sm:h-16 md:h-20',
+  imgClassName = 'h-10 w-auto sm:h-16 md:h-20',
 }: LogoJCProps) {
   return (
-    <div className={`flex items-center gap-2.5 sm:gap-3 ${className}`}>
+    <div
+      className={`flex min-w-0 max-w-full items-center gap-2 sm:gap-3 ${className}`}
+    >
       <img
         src={logoIconImg}
         alt="Símbolo JC"
-        className={`object-contain ${imgClassName}`}
+        className={`shrink-0 object-contain ${imgClassName}`}
       />
       <img
         src={logoJcImg}
         alt="JC — Jornal da Cidade"
-        className={`object-contain ${imgClassName}`}
+        className={`min-w-0 object-contain ${imgClassName}`}
       />
     </div>
   );

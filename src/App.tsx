@@ -10,7 +10,7 @@ export function App() {
 
   return (
     <BrowserRouter>
-      <div className="flex min-h-screen flex-col bg-neutral-50">
+      <div className="flex min-h-screen flex-col overflow-x-hidden bg-neutral-50">
         <Header />
         <div className="flex-1">
           <Routes>

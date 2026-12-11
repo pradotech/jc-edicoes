@@ -157,7 +157,9 @@ function PaginaPdf({
       )}
       <canvas
         ref={canvasRef}
-        className="mx-auto block rounded bg-white shadow-2xl"
+        className={`mx-auto block rounded bg-white shadow-2xl ${
+          zoom <= 1 ? 'max-w-full !h-auto' : ''
+        }`}
       />
     </div>
   );

@@ -2,8 +2,10 @@
 @tailwind components;
 @tailwind utilities;
 
+html,
 body {
   font-family: "Inter", system-ui, -apple-system, sans-serif;
   background-color: #f7f6f2;
   color: #1c1917;
+  overflow-x: hidden;
 }
